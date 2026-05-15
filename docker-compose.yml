@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  nessus:
+    image: nessus-test:latest
+    container_name: nessus-scanner
+    hostname: nessus
+    
+    ports:
+      - "8834:8834"
+    
+    volumes:
+      # 1. Named Volume: datos críticos de Nessus
+      - nessus_data:/opt/nessus/var/nessus
+      
+      # 2. Bind Mount: logs accesibles desde el host
+      - ./logs:/opt/nessus/var/nessus/logs
+    
+    environment:
+      - TZ=America/Santiago
+    
+    restart: unless-stopped
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+# Declaración de Named Volume simple (sin driver_opts problemáticos)
+volumes:
+  nessus_data:
+    driver: local
+    labels:
+      - "com.docker.compose.description=Datos criticos de Nessus: plugins, base de datos y configuracion"
+      - "com.docker.compose.creador=Proyecto Nessus Docker"
+      - "com.docker.compose.proposito=Persistencia de datos de aplicacion"

@@ -1,0 +1,27 @@
+# Directorio de control de versiones
+.git
+
+# Directorio de logs del host (no debe ir dentro de la imagen)
+logs/
+
+# Archivos de variables de entorno con posibles secretos
+.env
+.env.local
+.env.*.local
+
+# Archivos del editor de código
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Documentación local y artefactos temporales
+*.md
+!README.md
+*.tar
+*.tar.gz
+*.zip
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

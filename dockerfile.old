@@ -1,0 +1,44 @@
+# Imagen base: Debian 12 (Bookworm) slim
+# Es más adecuada que ubuntu:latest porque:
+# - Es más ligera (menor superficie de ataque)
+# - Los paquetes .deb oficiales de Nessus están compilados para Debian/Ubuntu
+# - Recibe actualizaciones de seguridad constantes
+# - No incluye software innecesario, reduciendo el tamaño de la imagen
+FROM debian:bookworm-slim
+
+# Evita prompts interactivos durante apt-get
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Variables para la versión de Nessus y el paquete a descargar
+# Usando la versión que descargaste: 10.12.0
+ENV NESSUS_VERSION=10.12.0
+ENV NESSUS_DEB=Nessus-${NESSUS_VERSION}-debian10_amd64.deb
+
+# Instalación en UNA SOLA instrucción RUN para minimizar capas
+# Cada RUN crea una capa; combinarlos reduce el tamaño final de la imagen
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl \
+        ca-certificates && \
+    # Descarga el paquete oficial de Nessus
+    curl -o /tmp/${NESSUS_DEB} \
+        "https://www.tenable.com/downloads/api/v2/pages/nessus/files/${NESSUS_DEB}" && \
+    # Instala el paquete
+    dpkg -i /tmp/${NESSUS_DEB} || apt-get install -f -y && \
+    # Limpieza: elimina el .deb y el cache de apt en LA MISMA CAPA
+    rm -f /tmp/${NESSUS_DEB} && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Declara puntos de montaje para persistencia
+# /opt/nessus/var/nessus: datos críticos (plugins, BD, configuración)
+# /opt/nessus/var/nessus/logs: logs del daemon
+VOLUME ["/opt/nessus/var/nessus", "/opt/nessus/var/nessus/logs"]
+
+# Expone el puerto HTTPS de la interfaz web de Nessus
+# NOTA: EXPOSE no publica el puerto al host automáticamente, 
+# solo documenta qué puertos usa el contenedor
+EXPOSE 8834
+
+# Comando de inicio: arranca el daemon y mantiene el contenedor vivo
+CMD ["/opt/nessus/sbin/nessusd"]

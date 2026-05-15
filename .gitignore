@@ -1,0 +1,20 @@
+# Logs del host (se generan en runtime)
+logs/
+
+# Archivos de variables de entorno con secretos
+.env
+.env.local
+.env.*.local
+
+# Artefactos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos tar de Docker
+*.tar
+*.tar.gz
+
+# Archivos temporales
+*.tmp
+*.swp
+*.swo
